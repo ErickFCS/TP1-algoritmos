@@ -6,31 +6,37 @@ import java.time.temporal.ChronoUnit;
 public record Prestamo(LocalDate retiro, int padron, String socio,
                        String isbn, String titulo, LocalDate devolucion) {
 
-    // Valida en el constructor compacto. Un Prestamo mal formado NO debe existir.
-    // - socio, isbn y titulo no pueden ser null ni vacios
-    // - padron debe ser positivo
-    // - devolucion puede ser null (pendiente), pero si no lo es,
-    //   no puede ser anterior a retiro
+    private static final String SOCIO_VACIO = "socio no puede estar vacio |";
+    private static final String ISBN_VACIO = "isdb no puede estar vacio |";
+    private static final String TITULO_VACIO = "titulo no puede estar vacio |";
+    private static final String PADRON_NEGATIVO = "padron no puede ser negativo: %d |";
+    private static final String DEVOLUCION_SIN_RETIRO = "la devolucion no puede ser anterior al retiro: %s < %s |";
 
     private static final int DIAS_PARA_VENCER = 14;
     private static final int MULTA_POR_DIA = 150;
     private static final int MULTA_MAXIMA = 3000;
 
     public Prestamo {
+        StringBuilder errores = new StringBuilder();
+
         if (socio.isBlank()) {
-            throw new IllegalArgumentException("socio no puede estar vacio");
+            errores.append(SOCIO_VACIO);
         }
         if (isbn.isBlank()) {
-            throw new IllegalArgumentException("isdb no puede estar vacio");
+            errores.append(ISBN_VACIO);
         }
         if (titulo.isBlank()) {
-            throw new IllegalArgumentException("titulo no puede estar vacio");
+            errores.append(TITULO_VACIO);
         }
         if (padron < 0) {
-            throw new IllegalArgumentException("padron no puede ser negativo");
+            errores.append(String.format(PADRON_NEGATIVO, padron));
         }
         if (devolucion != null && devolucion.isBefore(retiro)) {
-            throw new IllegalArgumentException("devolucion no puede ser anterior al retiro");
+            errores.append(String.format(DEVOLUCION_SIN_RETIRO, devolucion.toString(), retiro.toString()));
+        }
+
+        if (!errores.isEmpty()) {
+            throw new IllegalArgumentException(errores.toString());
         }
     }
 

@@ -1,0 +1,6 @@
+package ar.uba.fi.cb100.clases.a2026.c02.tps.tp1;
+
+public class LineaInvalidaException extends RuntimeException {
+    public LineaInvalidaException(int numeroDeLinea, String motivo) { ... }
+    public int numeroDeLinea() { ... }
+}

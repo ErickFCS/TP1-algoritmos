@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 public class RegistroSobreArreglo implements RegistroDePrestamos {
     private static final String FORMATO = "El indice: %d esta fuera de rango";
+    private static final String FORMATO_RANKING = "%d. %-33s%d";
     private static final int INDICE_NO_ENCONTRADO = -1;
     private static final int CAPACIDAD_INICIAL = 8;
 
@@ -30,14 +31,28 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         return prestamos[i];
     }// IndexOutOfBoundsException si i es invalido
 
-    private int indicePadron(int padron, int[] padrones) {
+    private int indicePadron(int padron, int[] padrones, int tope) {
         int indice = 0;
 
-        while (indice < padrones.length && padrones[indice] != padron) {
+        while (indice < tope && padrones[indice] != padron) {
             indice++;
         }
 
-        if (indice >= padrones.length) {
+        if (indice >= tope) {
+            return INDICE_NO_ENCONTRADO;
+        }
+
+        return indice;
+    }
+
+    private int indiceTitulo(String titulo, String[] titulos, int tope) {
+        int indice = 0;
+
+        while (indice < tope && !titulos[indice].equals(titulo)) {
+            indice++;
+        }
+
+        if (indice >= tope) {
             return INDICE_NO_ENCONTRADO;
         }
 
@@ -59,7 +74,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         int tope_padrones = 0;
 
         for (int index = 0; index < tope_prestamos; index++) {
-            boolean esta_presente = indicePadron(prestamos[index].padron(), padrones) != INDICE_NO_ENCONTRADO;
+            boolean esta_presente = indicePadron(prestamos[index].padron(), padrones, tope_padrones) != INDICE_NO_ENCONTRADO;
 
             if (!esta_presente) {
                 padrones = registrarPadron(prestamos[index].padron(), padrones, tope_padrones);
@@ -70,6 +85,34 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         padrones = Arrays.copyOf(padrones, tope_padrones);
 
         return padrones;
+    } // sin repetidos, en orden de aparicion
+
+    private String[] registrarTitulo(String titulo, String[] titulos, int tope_padrones) {
+        if (tope_padrones == titulos.length) {
+            titulos = Arrays.copyOf(titulos, titulos.length * 2);
+        }
+
+        titulos[tope_padrones] = titulo;
+
+        return titulos;
+    }
+
+    private String[] titulos() {
+        String[] titulos = new String[CAPACIDAD_INICIAL];
+        int tope_titulos = 0;
+
+        for (int index = 0; index < tope_prestamos; index++) {
+            boolean esta_presente = indiceTitulo(prestamos[index].titulo(), titulos, tope_titulos) != INDICE_NO_ENCONTRADO;
+
+            if (!esta_presente) {
+                titulos = registrarTitulo(prestamos[index].titulo(), titulos, tope_titulos);
+                tope_titulos++;
+            }
+        }
+
+        titulos = Arrays.copyOf(titulos, tope_titulos);
+
+        return titulos;
     } // sin repetidos, en orden de aparicion
 
     private Prestamo[] registrarPrestamo(Prestamo prestamo, Prestamo[] prestamos, int tope_prestamos) {
@@ -100,7 +143,46 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         return prestamos;
     } // arreglo vacio si no hay ninguno
 
+    private Prestamo[] prestamosDe(String titulo) {
+        Prestamo[] prestamos = new Prestamo[CAPACIDAD_INICIAL];
+        int tope_prestamos = 0;
+
+        for (int indice = 0; indice < this.tope_prestamos; indice++) {
+            Prestamo prestamo = this.prestamos[indice];
+
+            if (prestamo.titulo().equals(titulo)) {
+                prestamos = registrarPrestamo(prestamo, prestamos, tope_prestamos);
+                tope_prestamos++;
+            }
+        }
+
+        prestamos = Arrays.copyOf(prestamos, tope_prestamos);
+
+        return prestamos;
+    } // arreglo vacio si no hay ninguno
+
     public String[] titulosMasPedidos(int n) {
-        return new String[0];
+        String[] titulos = this.titulos();
+        FilaDeTitulo[] filaDeTitulos = new FilaDeTitulo[titulos.length];
+        Prestamo[] prestamos = null;
+        int total_prestamos = 0;
+
+        for (int i = 0; i < titulos.length; i++) {
+            prestamos = this.prestamosDe(titulos[i]);
+            total_prestamos = prestamos.length;
+            filaDeTitulos[i] = new FilaDeTitulo(titulos[i], total_prestamos);
+        }
+
+        Arrays.sort(filaDeTitulos);
+        int cantidadSolicitada = Math.min(n, filaDeTitulos.length);
+        filaDeTitulos = Arrays.copyOf(filaDeTitulos, cantidadSolicitada);
+        titulos = new String[cantidadSolicitada];
+
+        for (int i = 0; i < filaDeTitulos.length; i++) {
+            titulos[i] = String.format(FORMATO_RANKING, i + 1, filaDeTitulos[i].titulo(),
+                    filaDeTitulos[i].prestamos());
+        }
+
+        return titulos;
     } // los n mas pedidos, desempate alfabetico
 }

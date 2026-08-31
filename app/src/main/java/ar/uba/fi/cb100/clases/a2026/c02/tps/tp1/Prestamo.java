@@ -19,20 +19,23 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
     public Prestamo {
         StringBuilder errores = new StringBuilder();
 
-        if (socio.isBlank()) {
+        if (retiro == null) {
+            errores.append("retiro no puede estar vacio |");
+        }
+        if (socio == null || socio.isBlank()) {
             errores.append(SOCIO_VACIO);
         }
-        if (isbn.isBlank()) {
+        if (isbn == null || isbn.isBlank()) {
             errores.append(ISBN_VACIO);
         }
-        if (titulo.isBlank()) {
+        if (titulo == null || titulo.isBlank()) {
             errores.append(TITULO_VACIO);
         }
         if (padron < 0) {
             errores.append(String.format(PADRON_NEGATIVO, padron));
         }
-        if (devolucion != null && devolucion.isBefore(retiro)) {
-            errores.append(String.format(DEVOLUCION_SIN_RETIRO, devolucion.toString(), retiro.toString()));
+        if (retiro != null && devolucion != null && devolucion.isBefore(retiro)) {
+            errores.append(String.format(DEVOLUCION_SIN_RETIRO, devolucion, retiro));
         }
 
         if (!errores.isEmpty()) {
@@ -56,16 +59,12 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
             dias_de_atrazo = (int) ChronoUnit.DAYS.between(vencimiento(), devolucion);
         }
 
-        return dias_de_atrazo;
+        return Math.max(dias_de_atrazo, 0);
     } // >= 0
 
     public int multa(LocalDate corte) {
         int multa = MULTA_POR_DIA * diasDeAtraso(corte);
 
-        if (multa > MULTA_MAXIMA) {
-            return MULTA_MAXIMA;
-        }
-
-        return multa;
+        return Math.min(multa, MULTA_MAXIMA);
     } // 150/dia, tope 3000
 }

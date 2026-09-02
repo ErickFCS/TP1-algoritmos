@@ -5,5 +5,6 @@ import java.nio.file.Path;
 
 public interface ExportadorDeReporte {
     void exportar(FilaDeSocio[] filas, Path destino) throws IOException;
+    void exportar(FilaDeSocio[] filas, String[] ranking, Path destino) throws IOException;
     String extension();   // "txt", "csv", ...
 }

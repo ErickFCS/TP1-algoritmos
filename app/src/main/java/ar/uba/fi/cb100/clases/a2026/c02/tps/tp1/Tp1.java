@@ -21,7 +21,11 @@ public class Tp1 {
 
     private static final String IMPRESION_ERRORES = "Lineas de datos: %d | validas: %d | descartadas: %d";
 
+    private static final int RANKING = 3;
+
     private static final ExportadorDeReporte exportador = new ExportadorTxt();
+//    private static final ExportadorDeReporte exportador = new ExportadorCsv();
+//    private static final ExportadorDeReporte exportador = new ExportadorXlsx();
 
     private static void imprimirErrores(ResultadoDeCarga resultadoDeCarga) {
         System.out.println(String.format(IMPRESION_ERRORES, resultadoDeCarga.lineasDeDatos(),
@@ -56,5 +60,7 @@ public class Tp1 {
         FilaDeSocio[] filaDeSocio = Reporteador.porSocio(resultadoDeCarga.registro(), fechaDeCorte);
 
         exportador.exportar(filaDeSocio, Path.of(String.format("%s.%s", NOMBRE_ARCHIVO_EXPORTADO, exportador.extension())));
+//        exportador.exportar(filaDeSocio, Reporteador.ranking(resultadoDeCarga.registro(), RANKING),
+//                Path.of(String.format("%s.%s", NOMBRE_ARCHIVO_EXPORTADO, exportador.extension())));
     }
 }

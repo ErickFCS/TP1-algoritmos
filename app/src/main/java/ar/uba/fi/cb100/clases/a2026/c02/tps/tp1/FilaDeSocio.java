@@ -14,10 +14,10 @@ public record FilaDeSocio (int padron, String socio, int prestamos,
     public FilaDeSocio {
         StringBuilder errores = new StringBuilder();
 
-        if (socio.isBlank()) {
+        if (socio == null || socio.isBlank()) {
             errores.append(SOCIO_VACIO);
         }
-        if (estado.isBlank()) {
+        if (estado == null || estado.isBlank()) {
             errores.append(ESTADO_VACIO);
         }
         if (padron < 0) {

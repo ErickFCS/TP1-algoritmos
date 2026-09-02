@@ -15,8 +15,17 @@ public class Tp1 {
     private static final String NOMBRE_ARCHIVO_EXPORTADO = "reporte";
 
     private static final String FECHA_DE_CORTE_INVALIDA = "fecha de corte ingresada invalida, formato: YYYY-MM-DD";
+    private static final String FORMATO_IMPRESION_ERRORES = "Lineas de datos: %d | validas: %d | descartadas: %d";
 
     private static final ExportadorDeReporte exportador = new ExportadorTxt();
+
+    private static void imprimirErrores(ResultadoDeCarga resultadoDeCarga) {
+        System.out.println(String.format(FORMATO_IMPRESION_ERRORES, resultadoDeCarga.lineasDeDatos(),
+                resultadoDeCarga.registro().cantidad(), resultadoDeCarga.errores().length));
+        for (int i = 0; i < resultadoDeCarga.errores().length; i++) {
+            System.out.println("\t" + resultadoDeCarga.errores()[i]);
+        }
+    }
 
     static void main(String[] args) throws IOException {
         String archivoDeEntrada = ENTRADA_POR_DEFECTO;
@@ -35,6 +44,8 @@ public class Tp1 {
         Path rutaArchivoDeEntsrada = Path.of(archivoDeEntrada);
 
         ResultadoDeCarga resultadoDeCarga = LectorDePrestamos.cargar(rutaArchivoDeEntsrada);
+
+        imprimirErrores(resultadoDeCarga);
 
         FilaDeSocio[] filaDeSocio = Reporteador.porSocio(resultadoDeCarga.registro(), fechaDeCorte);
 

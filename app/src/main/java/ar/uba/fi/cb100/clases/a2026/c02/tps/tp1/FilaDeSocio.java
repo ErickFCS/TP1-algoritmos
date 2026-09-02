@@ -37,4 +37,27 @@ public record FilaDeSocio (int padron, String socio, int prestamos,
             throw new IllegalArgumentException(errores.toString());
         }
     }
+
+    @Override
+    public int compareTo(FilaDeSocio otro) {
+        int comparacion = Integer.compare(otro.multa, this.multa);
+        if (comparacion == 0) {
+            comparacion = this.socio.compareTo(otro.socio);
+        }
+
+        return comparacion;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null ||
+                getClass() != o.getClass()) return false;
+        FilaDeSocio otro = (FilaDeSocio) o;
+        return this.compareTo(otro) == 0;
+    }
+
+    @Override
+    public String toString() {
+        return String.format(FORMATO_STRING, padron, socio, prestamos, diasDeAtraso, multa, estado);
+    }
 }

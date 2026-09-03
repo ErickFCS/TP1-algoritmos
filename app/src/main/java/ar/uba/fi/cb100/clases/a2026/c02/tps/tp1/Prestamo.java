@@ -7,9 +7,10 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
                        String isbn, String titulo, LocalDate devolucion) {
 
     private static final String SOCIO_VACIO = "socio no puede estar vacio |";
-    private static final String ISBN_VACIO = "isdb no puede estar vacio |";
+    private static final String RETIRO_VACIO = "retiro no puede estar vacio |";
+    private static final String ISBN_VACIO = "isbn no puede estar vacio |";
     private static final String TITULO_VACIO = "titulo no puede estar vacio |";
-    private static final String PADRON_NEGATIVO = "padron no puede ser negativo: %d |";
+    private static final String PADRON_NO_POSITIVO = "padron debe ser positivo: %d |";
     private static final String DEVOLUCION_SIN_RETIRO = "la devolucion no puede ser anterior al retiro: %s < %s |";
 
     private static final int DIAS_PARA_VENCER = 14;
@@ -20,7 +21,7 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
         StringBuilder errores = new StringBuilder();
 
         if (retiro == null) {
-            errores.append("retiro no puede estar vacio |");
+            errores.append(RETIRO_VACIO);
         }
         if (socio == null || socio.isBlank()) {
             errores.append(SOCIO_VACIO);
@@ -31,8 +32,8 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
         if (titulo == null || titulo.isBlank()) {
             errores.append(TITULO_VACIO);
         }
-        if (padron < 0) {
-            errores.append(String.format(PADRON_NEGATIVO, padron));
+        if (padron <= 0) {
+            errores.append(String.format(PADRON_NO_POSITIVO, padron));
         }
         if (retiro != null && devolucion != null && devolucion.isBefore(retiro)) {
             errores.append(String.format(DEVOLUCION_SIN_RETIRO, devolucion, retiro));

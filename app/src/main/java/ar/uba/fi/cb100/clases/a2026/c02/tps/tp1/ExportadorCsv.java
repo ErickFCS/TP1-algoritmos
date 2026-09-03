@@ -13,8 +13,7 @@ public class ExportadorCsv implements ExportadorDeReporte {
     private void construirResumen(FilaDeSocio[] filas) {
         contenido.setLength(0);
         contenido.append(String.format(FORMATO_FILA, "Padron", "Socio", "Prestamos", "DiasAtraso", "Multa", "Estado"));
-        for (int i = 0; i < filas.length; i++) {
-            FilaDeSocio fila = filas[i];
+        for (FilaDeSocio fila : filas) {
             contenido.append(String.format(FORMATO_FILA, fila.padron(), fila.socio(), fila.prestamos(),
                     fila.diasDeAtraso(), fila.multa(), fila.estado()));
         }

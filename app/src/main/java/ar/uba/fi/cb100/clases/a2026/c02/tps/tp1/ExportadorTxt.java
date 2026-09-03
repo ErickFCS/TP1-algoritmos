@@ -20,8 +20,7 @@ public class ExportadorTxt implements ExportadorDeReporte {
         contenido.append(CABECERA);
         contenido.append(String.format(FORMATO_FILA, "Padron", "Socio", "Prestamos", "DiasAtraso", "Multa", "Estado"));
         contenido.append(SEPARADOR);
-        for (int i = 0; i < filas.length; i++) {
-            FilaDeSocio fila = filas[i];
+        for (FilaDeSocio fila : filas) {
             contenido.append(String.format(FORMATO_FILA, fila.padron(), fila.socio(), fila.prestamos(),
                     fila.diasDeAtraso(), fila.multa(), fila.estado()));
             total_prestamos += fila.prestamos();
@@ -39,8 +38,8 @@ public class ExportadorTxt implements ExportadorDeReporte {
 
     public void exportar(FilaDeSocio[] filas, String[] ranking, Path destino) throws IOException {
         construirResumen(filas);
-        for (int i = 0; i < ranking.length; i++) {
-            contenido.append(ranking[i]);
+        for (String s : ranking) {
+            contenido.append(s);
             contenido.append("\n");
         }
         Files.writeString(destino, contenido);

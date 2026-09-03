@@ -1,9 +1,12 @@
 package ar.uba.fi.cb100.clases.a2026.c02.tps.tp1;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public class RegistroSobreArreglo implements RegistroDePrestamos {
-    private static final String FORMATO = "El indice: %d esta fuera de rango";
+    private static final String PRESTAMO_NULL = "el préstamo no puede ser null";
+    private static final String INDICE_FUERA_DE_RANGO = "El indice: %d esta fuera de rango";
+    private static final String TOP_NEGATIVO = "la cantidad solicitada no puede ser negativa";
     private static final String FORMATO_RANKING = "%d. %-33s%d";
     private static final int INDICE_NO_ENCONTRADO = -1;
     private static final int CAPACIDAD_INICIAL = 8;
@@ -12,6 +15,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
     private int tope_prestamos = 0;
 
     public void registrar(Prestamo p) {
+        Objects.requireNonNull(p, PRESTAMO_NULL);
         if (tope_prestamos == prestamos.length) {
             prestamos = Arrays.copyOf(prestamos, prestamos.length * 2);
         }
@@ -24,12 +28,12 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         return tope_prestamos;
     }
 
-    public Prestamo obtener(int i) {
+    public Prestamo obtener(int i) throws IndexOutOfBoundsException {
         if (i < 0 || i >= tope_prestamos) {
-            throw new IndexOutOfBoundsException(String.format(FORMATO, i));
+            throw new IndexOutOfBoundsException(String.format(INDICE_FUERA_DE_RANGO, i));
         }
         return prestamos[i];
-    }// IndexOutOfBoundsException si i es invalido
+    }
 
     private int indicePadron(int padron, int[] padrones, int tope) {
         int indice = 0;
@@ -162,6 +166,9 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
     } // arreglo vacio si no hay ninguno
 
     public String[] titulosMasPedidos(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException(TOP_NEGATIVO);
+        }
         String[] titulos = this.titulos();
         FilaDeTitulo[] filaDeTitulos = new FilaDeTitulo[titulos.length];
         Prestamo[] prestamos = null;

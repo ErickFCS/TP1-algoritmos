@@ -2,13 +2,12 @@ package ar.uba.fi.cb100.clases.a2026.c02.tps.tp1;
 
 public record FilaDeSocio (int padron, String socio, int prestamos,
                           int diasDeAtraso, int multa, String estado) implements Comparable<FilaDeSocio> {
-    private static final String SOCIO_VACIO = "socio no puede estar vacio |";
-    private static final String ESTADO_VACIO = "estado no puede estar vacio |";
-    private static final String PADRON_NEGATIVO = "padron no puede ser negativo: %d |";
+    private static final String SOCIO_VACIO = "socio no puede estar vacío |";
+    private static final String ESTADO_VACIO = "estado no puede estar vacío |";
+    private static final String PADRON_NEGATIVO = "padrón no puede ser negativo: %d |";
     private static final String PRESTAMOS_NEGATIVO = "prestamos no puede ser negativo: %d |";
     private static final String DIAS_DE_ATRASO_NEGATIVO = "días de atraso no puede ser negativo: %d |";
     private static final String MULTA_NEGATIVA = "multa no puede ser negativa: %d |";
-
 
     public FilaDeSocio {
         StringBuilder errores = new StringBuilder();

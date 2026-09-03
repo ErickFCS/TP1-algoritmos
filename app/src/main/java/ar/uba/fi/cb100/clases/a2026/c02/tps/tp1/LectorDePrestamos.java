@@ -22,8 +22,8 @@ public class LectorDePrestamos {
     private static final String FORMATO_CANTIDAD_VALORES_INVALIDA =
             "cantidad de valores invalida: se esperaban %d y se recibieron %d";
     private static final String FORMATO_RETIRO_INVALIDO = "fecha de retiro invalida: %s |";
-    private static final String FORMATO_PADRON_INVALIDO = "padron no numerico: %s |";
-    private static final String FORMATO_DEVOLUCION_INVALIDO = "fecha de devolucion invalida: %s |";
+    private static final String FORMATO_PADRON_INVALIDO = "padrón no numérico: %s |";
+    private static final String FORMATO_DEVOLUCION_INVALIDO = "fecha de devolución invalida: %s |";
 
     private static String[] errores = new String[CAPACIDAD_INICIAL];
     private static int tope_errores = 0;

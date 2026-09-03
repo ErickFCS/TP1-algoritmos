@@ -1,7 +1,7 @@
 package ar.uba.fi.cb100.clases.a2026.c02.tps.tp1;
 
 public record FilaDeTitulo(String titulo, int prestamos) implements Comparable<FilaDeTitulo> {
-    private static final String TITULO_VACIO = "titulo no puede estar vacio |";
+    private static final String TITULO_VACIO = "titulo no puede estar vacío |";
     private static final String PRESTAMOS_NEGATIVO = "prestamos no puede ser negativo: %d |";
 
     public FilaDeTitulo {

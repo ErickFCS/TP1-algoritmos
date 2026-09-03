@@ -6,12 +6,12 @@ import java.time.temporal.ChronoUnit;
 public record Prestamo(LocalDate retiro, int padron, String socio,
                        String isbn, String titulo, LocalDate devolucion) {
 
-    private static final String SOCIO_VACIO = "socio no puede estar vacio |";
-    private static final String RETIRO_VACIO = "retiro no puede estar vacio |";
-    private static final String ISBN_VACIO = "isbn no puede estar vacio |";
-    private static final String TITULO_VACIO = "titulo no puede estar vacio |";
-    private static final String PADRON_NO_POSITIVO = "padron debe ser positivo: %d |";
-    private static final String DEVOLUCION_SIN_RETIRO = "la devolucion no puede ser anterior al retiro: %s < %s |";
+    private static final String SOCIO_VACIO = "socio no puede estar vacío |";
+    private static final String RETIRO_VACIO = "retiro no puede estar vacío |";
+    private static final String ISBN_VACIO = "isbn no puede estar vacío |";
+    private static final String TITULO_VACIO = "titulo no puede estar vacío |";
+    private static final String PADRON_NO_POSITIVO = "padrón debe ser positivo: %d |";
+    private static final String DEVOLUCION_SIN_RETIRO = "la devolución no puede ser anterior al retiro: %s < %s |";
 
     private static final int DIAS_PARA_VENCER = 14;
     private static final int MULTA_POR_DIA = 150;
@@ -53,14 +53,14 @@ public record Prestamo(LocalDate retiro, int padron, String socio,
     }
 
     public int diasDeAtraso(LocalDate corte) {
-        int dias_de_atrazo = 0;
+        int dias_de_atraso = 0;
         if (estaPendiente()) {
-            dias_de_atrazo = (int) ChronoUnit.DAYS.between(vencimiento(), corte);
+            dias_de_atraso = (int) ChronoUnit.DAYS.between(vencimiento(), corte);
         } else {
-            dias_de_atrazo = (int) ChronoUnit.DAYS.between(vencimiento(), devolucion);
+            dias_de_atraso = (int) ChronoUnit.DAYS.between(vencimiento(), devolucion);
         }
 
-        return Math.max(dias_de_atrazo, 0);
+        return Math.max(dias_de_atraso, 0);
     } // >= 0
 
     public int multa(LocalDate corte) {

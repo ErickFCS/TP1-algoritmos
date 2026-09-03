@@ -89,7 +89,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         padrones = Arrays.copyOf(padrones, tope_padrones);
 
         return padrones;
-    } // sin repetidos, en orden de aparicion
+    } // sin repetidos, en orden de aparición
 
     private String[] registrarTitulo(String titulo, String[] titulos, int tope_padrones) {
         if (tope_padrones == titulos.length) {
@@ -117,7 +117,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         titulos = Arrays.copyOf(titulos, tope_titulos);
 
         return titulos;
-    } // sin repetidos, en orden de aparicion
+    } // sin repetidos, en orden de aparición
 
     private Prestamo[] registrarPrestamo(Prestamo prestamo, Prestamo[] prestamos, int tope_prestamos) {
         if (tope_prestamos == prestamos.length) {
@@ -145,7 +145,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         prestamos = Arrays.copyOf(prestamos, tope_prestamos);
 
         return prestamos;
-    } // arreglo vacio si no hay ninguno
+    } // arreglo vacío si no hay ninguno
 
     private Prestamo[] prestamosDe(String titulo) {
         Prestamo[] prestamos = new Prestamo[CAPACIDAD_INICIAL];
@@ -163,7 +163,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         prestamos = Arrays.copyOf(prestamos, tope_prestamos);
 
         return prestamos;
-    } // arreglo vacio si no hay ninguno
+    } // arreglo vacío si no hay ninguno
 
     public String[] titulosMasPedidos(int n) {
         if (n < 0) {
@@ -191,5 +191,5 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         }
 
         return titulos;
-    } // los n mas pedidos, desempate alfabetico
+    } // los n mas pedidos, desempate alfabético
 }

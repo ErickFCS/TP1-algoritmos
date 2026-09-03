@@ -23,12 +23,11 @@ public class LectorDePrestamos {
             "cantidad de valores invalida: se esperaban %d y se recibieron %d";
     private static final String FORMATO_RETIRO_INVALIDO = "fecha de retiro invalida: %s |";
     private static final String FORMATO_PADRON_INVALIDO = "padron no numerico: %s |";
-    private static final String FORMATO_DEVOLUCION_INVALIDO = "fecha de devulucion invalida: %s |";
+    private static final String FORMATO_DEVOLUCION_INVALIDO = "fecha de devolucion invalida: %s |";
 
-    private static RegistroDePrestamos prestamos = new RegistroSobreArreglo();
     private static String[] errores = new String[CAPACIDAD_INICIAL];
     private static int tope_errores = 0;
-    private static int lineasDeDatos = 0;
+    private static int numeroDeLinea = 0;
 
     private static final StringBuilder errores_linea = new StringBuilder();
 
@@ -87,7 +86,7 @@ public class LectorDePrestamos {
 
     private static Prestamo cargarLinea(String[] valores) {
         if (valores.length != CANTIDAD_VALORES) {
-            throw new LineaInvalidaException(lineasDeDatos + 1, String.format(FORMATO_CANTIDAD_VALORES_INVALIDA,
+            throw new LineaInvalidaException(numeroDeLinea + 1, String.format(FORMATO_CANTIDAD_VALORES_INVALIDA,
                     CANTIDAD_VALORES, valores.length));
         }
 
@@ -101,24 +100,31 @@ public class LectorDePrestamos {
         LocalDate devolucion = validarDevolucion(valores[INDICE_DEVOLUCION]);
 
         if (!errores_linea.isEmpty()) {
-            throw new LineaInvalidaException(lineasDeDatos + 1, errores_linea.toString());
+            throw new LineaInvalidaException(numeroDeLinea + 1, errores_linea.toString());
         }
 
         try {
             return new Prestamo(retiro, padron, socio, isbn, titulo, devolucion);
         } catch (IllegalArgumentException e) {
-            throw new LineaInvalidaException(lineasDeDatos + 1, e.getMessage());
+            throw new LineaInvalidaException(numeroDeLinea + 1, e.getMessage());
         }
 
     }
 
     public static ResultadoDeCarga cargar(Path archivo) throws IOException {
+        RegistroDePrestamos prestamos = new RegistroSobreArreglo();
+        int lineasDeDatos = 0;
         List<String> lineas = Files.readAllLines(archivo);
         String[] valores = null;
 
-        while (lineasDeDatos < lineas.size()) {
-            String linea = lineas.get(lineasDeDatos).trim();
+        errores = new String[CAPACIDAD_INICIAL];
+        tope_errores = 0;
+        numeroDeLinea = 0;
+
+        while (numeroDeLinea < lineas.size()) {
+            String linea = lineas.get(numeroDeLinea).trim();
             if (!linea.isEmpty() && !linea.startsWith(CARACTER_COMENTARIO)) {
+                lineasDeDatos++;
                 valores = linea.split(CARACTER_SEPARADOR, -1);
                 try {
                     prestamos.registrar(cargarLinea(valores));
@@ -127,7 +133,7 @@ public class LectorDePrestamos {
                 }
             }
 
-            lineasDeDatos++;
+            numeroDeLinea++;
         }
 
         errores = Arrays.copyOf(errores, tope_errores);

@@ -11,15 +11,12 @@ public class ExportadorTxt implements ExportadorDeReporte {
     private static final String FORMATO_FILA = "%-8s %-16s  %10s  %10s  %8s  %-10s\n";
 
     private final StringBuilder contenido = new StringBuilder();
-    private int total_prestamos = 0;
-    private int total_dias_atraso = 0;
-    private int total_multas = 0;
 
     private void construirResumen(FilaDeSocio[] filas) {
         contenido.setLength(0);
-        total_prestamos = 0;
-        total_dias_atraso = 0;
-        total_multas = 0;
+        int total_prestamos = 0;
+        int total_dias_atraso = 0;
+        int total_multas = 0;
         contenido.append(CABECERA);
         contenido.append(String.format(FORMATO_FILA, "Padron", "Socio", "Prestamos", "DiasAtraso", "Multa", "Estado"));
         contenido.append(SEPARADOR);

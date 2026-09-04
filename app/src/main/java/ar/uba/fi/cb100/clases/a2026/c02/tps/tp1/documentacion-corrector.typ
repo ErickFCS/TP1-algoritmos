@@ -115,6 +115,48 @@ Estas diferencias no cambian el flujo central; hacen explícitos puntos de
 extensión y responsabilidades que en el enunciado aparecen como sugerencias o
 como salida esperada.
 
+= Pruebas automatizadas
+
+Las pruebas están en
+`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/` y se ejecutan
+desde la raíz del proyecto con:
+
+```bash
+./gradlew :app:test
+```
+
+El enunciado pedía como mínimo 12 pruebas sobre `Prestamo`,
+`RegistroSobreArreglo`, `LectorDePrestamos` y `ExportadorCsv`. La implementación
+supera ese mínimo: actualmente contiene 33 métodos anotados con `@Test`,
+distribuidos en diez clases:
+`PrestamoTest`, `RegistroSobreArregloTest`, `LectorDePrestamosTest`,
+`ReporteadorTest`, `ExportadorTxtTest`, `ExportadorCsvTest`, `Tp1Test`,
+`FilaDeSocioTest`, `FilaDeTituloTest` y `LineaInvalidaExceptionTest`.
+
+La cobertura efectivamente realizada incluye:
+
+- invariantes, vencimiento, atraso, préstamos pendientes, multa cero y tope
+  de \$3000;
+- inserción, acceso, índices inválidos, crecimiento del arreglo, padrones sin
+  repetición, búsquedas vacías y ranking con desempate alfabético;
+- lectura del archivo de ejemplo, verificación de sus 22 líneas de datos,
+  18 registros válidos y 4 errores, rutas inexistentes y reinicio del estado
+  entre cargas;
+- ordenamiento y agregación por socio, estados, ranking de títulos y
+  validación de las filas de salida;
+- contenido de los reportes TXT y CSV, extensión declarada y reutilización
+  de un exportador sin duplicar contenido;
+- propagación de errores de `Tp1` para rutas y fechas inválidas, y conservación
+  del número y motivo en `LineaInvalidaException`.
+
+Respecto de lo esperado, el crecimiento se prueba con 9 préstamos, suficiente
+para superar la capacidad inicial de 8, en lugar de los 20 sugeridos como
+ejemplo en el enunciado. La prueba CSV compara el archivo completo con el
+contenido esperado; la prueba TXT verifica campos y totales relevantes, no una
+igualdad textual completa. Además, se probaron componentes que el enunciado no
+enumeraba como requisito independiente, como los records de salida, la
+excepción propia y la integración de `Tp1`.
+
 = Puntos de comprobación
 
 Una evaluación funcional debería comprobar: crecimiento más allá de ocho

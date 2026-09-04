@@ -145,3 +145,49 @@ vacío final al usar `split` sin `-1`, contar mal las líneas por ignorar
 comentarios, producir atrasos negativos, olvidar el tope de multa, confundir
 capacidad con cantidad usada o usar colecciones y streams, que están fuera de
 las restricciones del ejercicio.
+
+= Pruebas del módulo
+
+Las pruebas unitarias viven en
+`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/`. Se ejecutan
+desde la raíz con:
+
+```bash
+./gradlew :app:test
+```
+
+También puede ejecutarse una clase concreta:
+
+```bash
+./gradlew :app:test --tests "*PrestamoTest"
+```
+
+El enunciado exigía al menos 12 pruebas y pedía cubrir el modelo de préstamo,
+el registro sobre arreglo, la carga del archivo de ejemplo y la exportación
+CSV. Actualmente hay 33 métodos `@Test` en diez clases. Además de esos casos,
+la suite cubre:
+
+- `Prestamo`: invariantes, fechas, atraso de devueltos y pendientes, atraso
+  cero y tope de multa;
+- `RegistroSobreArreglo`: alta, cantidad, acceso, índices inválidos,
+  crecimiento más allá de 8 posiciones, padrones únicos, búsquedas sin
+  resultados y ranking con límite, orden y validación;
+- `LectorDePrestamos`: archivo inexistente, resultado no nulo, las 22 líneas de
+  datos del ejemplo, 18 registros válidos, 4 errores y cargas consecutivas
+  independientes;
+- `Reporteador`, `FilaDeSocio` y `FilaDeTitulo`: agregación por socio,
+  estados, ordenamientos, desempates y rechazo de valores inválidos;
+- `ExportadorCsv` y `ExportadorTxt`: extensión, contenido, totales,
+  escritura en directorios temporales y reutilización sin duplicar el reporte;
+- `Tp1` y `LineaInvalidaException`: errores de ruta o fecha y conservación
+  del número de línea junto con su motivo.
+
+Hay dos diferencias útiles frente a los ejemplos del enunciado. El caso de
+crecimiento registra 9 préstamos, que ya fuerza la ampliación desde la
+capacidad inicial de 8, aunque el texto sugería registrar 20. Además, la
+prueba CSV compara exactamente todas las líneas generadas, mientras que la
+prueba TXT comprueba encabezado, datos, totales y alineación relevante sin
+acoplarse a una igualdad textual completa. La suite también verifica
+funcionalidades adicionales que no estaban listadas como mínimo, como la
+integración de `Tp1`, los records de salida y el reinicio del estado del
+lector.

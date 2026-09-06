@@ -44,9 +44,9 @@ public class Reporteador {
         Arrays.sort(filaDeSocios);
 
         return filaDeSocios;
-    }
+    } // Obtiene los reportes por socio
 
     public static String[] ranking(RegistroDePrestamos r, int n) {
         return r.titulosMasPedidos(n);
-    }
+    } // Obtienen el ranking de los n titulos más pedidos
 }

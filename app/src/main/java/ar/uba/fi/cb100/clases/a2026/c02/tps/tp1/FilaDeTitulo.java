@@ -27,5 +27,5 @@ public record FilaDeTitulo(String titulo, int prestamos) implements Comparable<F
         }
 
         return comparacion;
-    }
+    } // Compara descendentemente por la cantidad de préstamos, y desempata por alfabéticamente por el título
 }

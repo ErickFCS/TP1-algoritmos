@@ -1,10 +1,12 @@
 package ar.uba.fi.cb100.clases.a2026.c02.s03.zoo;
 
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.animales.Animal;
+import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.animales.Gallina;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.animales.Jirafa;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.animales.Leon;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.animales.Oveja;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.comida.ActaDeAlimentacion;
+import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.cuidadores.CuidadorDeGallina;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.cuidadores.CuidadorDeJirafa;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.cuidadores.CuidadorDeLeon;
 import ar.uba.fi.cb100.clases.a2026.c02.s03.zoo.cuidadores.CuidadorDeOveja;
@@ -52,6 +54,14 @@ public class ZoologicoMain {
                 new Oveja("Dolly", 68.0, 70.0),
                 new Oveja("Shaun", 65.8, 70.0),       // apenas por debajo del umbral
                 new Oveja("Perdida", 60.0, 70.0)
+        );
+
+        //Guardo las gallinas
+        administradorDeZoologico.getZoologico().getJaula(4).asignarCuidador(
+                new CuidadorDeGallina("Sofía", 104));
+        administradorDeZoologico.getZoologico().getJaula(4).alojar(
+                new Gallina("Clara", 2.0, 2.5),
+                new Gallina("Pepa", 1.8, 2.3)
         );
 
         titulo(administradorDeZoologico.getZoologico().toString());

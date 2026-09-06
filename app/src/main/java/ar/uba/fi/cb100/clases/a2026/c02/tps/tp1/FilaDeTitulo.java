@@ -28,12 +28,4 @@ public record FilaDeTitulo(String titulo, int prestamos) implements Comparable<F
 
         return comparacion;
     }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null ||
-                getClass() != o.getClass()) return false;
-        FilaDeTitulo otro = (FilaDeTitulo) o;
-        return this.compareTo(otro) == 0;
-    }
 }

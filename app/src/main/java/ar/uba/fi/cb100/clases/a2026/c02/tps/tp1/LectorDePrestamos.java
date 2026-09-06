@@ -38,7 +38,7 @@ public class LectorDePrestamos {
 
         errores[tope_errores] = mensaje;
         tope_errores++;
-    }
+    } // Agrega al array de errores un nuevo string de error, y lo agranda de ser necesario
 
     private static LocalDate validarRetiro(String retiro) {
         try {
@@ -48,7 +48,7 @@ public class LectorDePrestamos {
         }
 
         return null;
-    }
+    } // Se asegura de que la fecha de retiro sea válida
 
     private static int validarPadron(String padron) {
         try {
@@ -58,19 +58,19 @@ public class LectorDePrestamos {
         }
 
         return 0;
-    }
+    } // Se asegura de que el padrón sea válido
 
     private static String validarSocio(String socio) {
         return socio.trim();
-    }
+    } // Elimina caracteres vacíos rodeando el valor de socio
 
     private static String validarIsbn(String isbn) {
         return isbn.trim();
-    }
+    } // Elimina caracteres vacíos rodeando el valor de isbn
 
     private static String validarTitulo(String titulo) {
         return titulo.trim();
-    }
+    } // Elimina caracteres vacíos rodeando el valor de título
 
     private static LocalDate validarDevolucion(String devolucion) {
         if (!devolucion.isBlank()) {
@@ -82,7 +82,7 @@ public class LectorDePrestamos {
         }
 
         return null;
-    }
+    } // Si la fecha de devolución está data, la verifica
 
     private static Prestamo cargarLinea(String[] valores) {
         if (valores.length != CANTIDAD_VALORES) {
@@ -109,7 +109,7 @@ public class LectorDePrestamos {
             throw new LineaInvalidaException(numeroDeLinea + 1, e.getMessage());
         }
 
-    }
+    } // Crea un prestamo si los valores son válidos
 
     public static ResultadoDeCarga cargar(Path archivo) throws IOException {
         RegistroDePrestamos prestamos = new RegistroSobreArreglo();
@@ -139,5 +139,5 @@ public class LectorDePrestamos {
         errores = Arrays.copyOf(errores, tope_errores);
 
         return new ResultadoDeCarga(prestamos, errores, lineasDeDatos);
-    }
+    } // Carga todas las líneas válidas en el archivo si existe
 }

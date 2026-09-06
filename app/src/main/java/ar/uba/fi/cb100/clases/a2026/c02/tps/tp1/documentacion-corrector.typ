@@ -1,19 +1,22 @@
-#set page(paper: "a4", margin: 1in,
+#set page(
+  paper: "a4",
+  margin: (top: 2.2cm, bottom: 2cm, left: 2.3cm, right: 2.3cm),
   header: context [
     #text(size: 8.5pt, weight: "bold")[TP1 · CRITERIOS DE LECTURA]
     #h(1fr)
-    #text(size: 8.5pt)[Estructura del proyecto]
+    #text(size: 8.5pt)[Guía para evaluación]
   ],
   footer: context [
-    #line(length: 100%, stroke: 0.5pt + black)
+    #line(length: 100%, stroke: 0.5pt + luma(55%))
     #v(4pt)
     #align(center)[#text(size: 8.5pt)[#counter(page).display()]]
-  ])
-#set text(font: "Libertinus Serif", size: 9pt, fill: black)
-#set par(justify: true, leading: 0.3em)
-#show heading.where(level: 1): set text(size: 13pt, weight: "bold")
-#show heading.where(level: 2): set text(size: 11pt, weight: "bold")
-#show raw: set text(font: "DejaVu Sans Mono", size: 7.5pt)
+  ],
+)
+#set text(font: "Libertinus Serif", size: 9.5pt, fill: black)
+#set par(justify: true, leading: 0.42em)
+#show heading.where(level: 1): set text(size: 15pt, weight: "bold")
+#show heading.where(level: 2): set text(size: 11.5pt, weight: "bold")
+#show raw: set text(font: "DejaVu Sans Mono", size: 7.6pt)
 
 #align(center + horizon)[
   #v(1fr)
@@ -30,138 +33,130 @@
 ]
 
 #pagebreak()
-= Visión general
+= Objetivo de la revisión
 
-El módulo implementa un flujo completo: lectura tolerante a errores,
-validación, almacenamiento, agregación y exportación. La estructura no es
-accidental; cada decisión deja visible un concepto del problema y permite
-evaluarlo de forma aislada.
+El proyecto implementa un flujo completo de lectura, validación,
+almacenamiento, agregación y exportación sin ocultar las decisiones centrales
+del ejercicio. Esta guía permite contrastar el código con sus contratos y con
+las pruebas, distinguiendo el requisito funcional de las extensiones.
 
-== Modelo de dominio
+= Recorrido funcional
 
-`Prestamo` es un `record` porque representa un valor inmutable. El constructor
-compacto impide que exista un préstamo con retiro ausente, padrón no positivo,
-datos textuales vacíos o devolución anterior al retiro. Las operaciones
-`vencimiento`, `diasDeAtraso` y `multa` encapsulan las reglas temporales y
-económicas, incluyendo el límite de \$3000 por préstamo.
-
-`FilaDeSocio` y `FilaDeTitulo` son valores de salida comparables. Sus
-comparadores expresan directamente los desempates: multa o cantidad
-descendente, y luego nombre o título alfabético.
-
-== TDA y representación
-
-`RegistroDePrestamos` expone el contrato sin revelar almacenamiento.
-`RegistroSobreArreglo` mantiene un arreglo interno con capacidad inicial 8 y
-lo duplica cuando se llena. El tope lógico se conserva separado de la
-capacidad, por lo que `cantidad()` no depende del espacio reservado.
-
-La implementación evita `ArrayList`, mapas, conjuntos y streams. Las consultas
-`padrones`, `prestamosDe` y `titulosMasPedidos` construyen arreglos auxiliares,
-eliminan repetidos por búsqueda lineal y ordenan con `Arrays.sort`. Esto hace
-observable el manejo de arreglos dinámicos solicitado por el ejercicio.
-
-= Entrada, errores y salida
-
-`LectorDePrestamos.cargar` usa `Files.readAllLines`, conserva el número real de
-línea y separa con `split(";", -1)` para no perder una devolución vacía.
-Ignora comentarios y blancos, pero descarta cada dato inválido sin abortar la
-carga. `ResultadoDeCarga` reúne el registro parcial, los mensajes y el total
-de líneas de datos; por lo tanto, el diagnóstico está separado del resultado
-válido.
-
-`Reporteador.porSocio` agrupa por padrón, suma días y multas, determina el
-estado y ordena las filas. `ExportadorDeReporte` representa la variación de
-formato: `ExportadorTxt` produce un informe legible con totales y
-`ExportadorCsv` produce campos separados por `;`, adecuados para planillas.
-
-== Decisiones relevantes
-
-- La fecha de corte solo afecta préstamos pendientes; los devueltos se
-  calculan contra su fecha de devolución.
-- Los días negativos se acotan a cero, evitando multas artificiales.
-- Las excepciones de validación se convierten en mensajes asociados a líneas,
-  de modo que un error local no pierde el resto del archivo.
-- `Tp1` conoce la entrada y el exportador elegido, pero el cálculo se delega
-  a `Reporteador` y el formato a la interfaz de exportación.
-
-= Diferencias respecto del enunciado
-
-La implementación conserva el contrato principal, pero agrega algunas decisiones
-que conviene distinguir de lo estrictamente solicitado:
-
-- `ExportadorDeReporte` incorpora una sobrecarga
-  `exportar(filas, ranking, destino)`. Esto permite que un exportador reciba
-  en una misma operación el resumen de socios y el ranking de títulos. El
-  exportador de texto agrega las líneas recibidas; el CSV acepta la misma
-  operación, pero actualmente delega en la variante que exporta únicamente
-  las filas.
-- `Tp1` mantiene un `ExportadorDeReporte` concreto configurado como
-  `ExportadorTxt` y llama a la sobrecarga simple. Por eso la ejecución estándar
-  genera el resumen de multas, pero no agrega automáticamente el ranking ni
-  una línea de fecha de corte al archivo.
-- El código usa `./gradlew :app:run` desde la raíz y configura el directorio de
-  trabajo en la raíz del proyecto. Esto hace explícita la diferencia entre la
-  ruta relativa del archivo de datos y el directorio desde el que Gradle
-  ejecuta la aplicación.
-- Los mensajes de error implementados pueden diferir literalmente de los
-  ejemplos del enunciado, pero conservan la información esencial: número de
-  línea, motivo y continuidad de la carga.
-- Además de las validaciones del modelo, `FilaDeSocio` y `FilaDeTitulo`
-  validan sus propios valores de salida. `Reporteador` rechaza registro o
-  fecha de corte nulos mediante `Objects.requireNonNull`.
-
-Estas diferencias no cambian el flujo central; hacen explícitos puntos de
-extensión y responsabilidades que en el enunciado aparecen como sugerencias o
-como salida esperada.
-
-= Pruebas automatizadas
-
-Las pruebas están en
-`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/` y se ejecutan
-desde la raíz del proyecto con:
-
-```bash
-./gradlew :app:test
+```text
+entrada de texto
+  → LectorDePrestamos
+  → ResultadoDeCarga
+  → RegistroDePrestamos
+  → Reporteador
+  → ExportadorDeReporte
 ```
 
-El enunciado pedía como mínimo 12 pruebas sobre `Prestamo`,
-`RegistroSobreArreglo`, `LectorDePrestamos` y `ExportadorCsv`. La implementación
-supera ese mínimo: actualmente contiene 33 métodos anotados con `@Test`,
-distribuidos en diez clases:
-`PrestamoTest`, `RegistroSobreArregloTest`, `LectorDePrestamosTest`,
-`ReporteadorTest`, `ExportadorTxtTest`, `ExportadorCsvTest`, `Tp1Test`,
-`FilaDeSocioTest`, `FilaDeTituloTest` y `LineaInvalidaExceptionTest`.
+La ejecución estándar de `Tp1`:
 
-La cobertura efectivamente realizada incluye:
+1. toma la ruta y la fecha de corte, o sus valores por defecto;
+2. carga el archivo y conserva los errores por línea;
+3. informa líneas de datos, válidas y descartadas;
+4. agrupa los préstamos por padrón;
+5. escribe `reporte.txt` con `ExportadorTxt`.
 
-- invariantes, vencimiento, atraso, préstamos pendientes, multa cero y tope
-  de \$3000;
-- inserción, acceso, índices inválidos, crecimiento del arreglo, padrones sin
-  repetición, búsquedas vacías y ranking con desempate alfabético;
-- lectura del archivo de ejemplo, verificación de sus 22 líneas de datos,
-  18 registros válidos y 4 errores, rutas inexistentes y reinicio del estado
-  entre cargas;
-- ordenamiento y agregación por socio, estados, ranking de títulos y
-  validación de las filas de salida;
-- contenido de los reportes TXT y CSV, extensión declarada y reutilización
-  de un exportador sin duplicar contenido;
-- propagación de errores de `Tp1` para rutas y fechas inválidas, y conservación
-  del número y motivo en `LineaInvalidaException`.
-
-Respecto de lo esperado, el crecimiento se prueba con 9 préstamos, suficiente
-para superar la capacidad inicial de 8, en lugar de los 20 sugeridos como
-ejemplo en el enunciado. La prueba CSV compara el archivo completo con el
-contenido esperado; la prueba TXT verifica campos y totales relevantes, no una
-igualdad textual completa. Además, se probaron componentes que el enunciado no
-enumeraba como requisito independiente, como los records de salida, la
-excepción propia y la integración de `Tp1`.
+El ranking de títulos y los exportadores CSV/XLSX están disponibles como API,
+pero no forman parte de la salida estándar actual de `Tp1`.
 
 = Puntos de comprobación
 
-Una evaluación funcional debería comprobar: crecimiento más allá de ocho
-elementos, padrones sin repetición y en orden de aparición, ranking con
-desempate alfabético, devoluciones pendientes, tope de multa, cuatro clases de
-errores de entrada y contenido estable de los exportadores. La ejecución con
-los datos de ejemplo debe informar 22 líneas de datos, 18 válidas y 4
-descartadas.
+== Modelo `Prestamo`
+
+- Es un `record` inmutable.
+- Rechaza retiro nulo, textos nulos o vacíos, padrón no positivo y devolución
+  anterior al retiro.
+- Calcula vencimiento a 14 días.
+- Calcula atraso contra devolución o fecha de corte.
+- Nunca produce atraso negativo.
+- Aplica \$150 diarios y un máximo de \$3000 por préstamo.
+
+== TDA y arreglo dinámico
+
+- `RegistroDePrestamos` separa el contrato de la implementación.
+- `RegistroSobreArreglo` comienza con capacidad 8 y duplica el arreglo al
+  llenarse.
+- `cantidad()` representa elementos usados, no capacidad.
+- `padrones()` no repite valores y conserva el orden de aparición.
+- `prestamosDe` devuelve un arreglo vacío si no hay coincidencias.
+- `titulosMasPedidos(n)` ordena por cantidad descendente y desempata por título.
+- No se usan `ArrayList`, mapas, conjuntos ni streams.
+
+== Entrada y errores
+
+- Se usa `Files.readAllLines`.
+- Se ignoran líneas vacías y comentarios que comienzan con `#`.
+- Se usa `split(";", -1)` para conservar campos vacíos al final.
+- Cada error de datos se asocia con el número físico de línea.
+- Una línea inválida no detiene la carga.
+- Una ruta inexistente propaga `IOException`.
+
+== Reporte y exportadores
+
+- `Reporteador.porSocio` agrupa, suma y ordena socios por multa descendente,
+  con desempate por nombre.
+- `ExportadorTxt` produce encabezado, tabla, separador y totales.
+- `ExportadorCsv` produce encabezado y filas con `;`.
+- `ExportadorXlsx` crea la hoja `Multas` y ajusta el ancho de columnas.
+- La interfaz `ExportadorDeReporte` mantiene independiente el formato del
+  cálculo.
+
+= Datos de referencia
+
+El archivo de ejemplo se encuentra en:
+
+```text
+app/src/main/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/datos/prestamos.csv
+```
+
+Con la fecha de corte `2026-05-04`, la carga debe tener:
+
+- 22 líneas de datos;
+- 18 registros válidos;
+- 4 registros descartados.
+
+El texto exacto de los motivos puede variar, pero debe conservarse el número
+de línea y la causa. El reporte debe contener una fila por padrón y los
+totales deben sumar los valores de esas filas.
+
+= Matriz de pruebas
+
+Las pruebas se encuentran en
+`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/`:
+
+- `PrestamoTest`: invariantes, vencimiento, atraso, préstamos pendientes y
+  tope de multa.
+- `RegistroSobreArregloTest`: alta, acceso, índices inválidos, crecimiento,
+  padrones, búsquedas y ranking.
+- `LectorDePrestamosTest`: archivo inválido, archivo de ejemplo, errores,
+  cantidad de líneas y reinicio entre cargas.
+- `ReporteadorTest`: agregación, estados, orden y ranking formateado.
+- `ExportadorTxtTest` y `ExportadorCsvTest`: extensión, contenido, totales y
+  escritura en archivos temporales.
+- `Tp1Test`: rutas y fechas inválidas, además de errores de archivo.
+- `FilaDeSocioTest`, `FilaDeTituloTest` y `LineaInvalidaExceptionTest`:
+  contratos de valores y conservación del número de línea.
+
+Comandos recomendados:
+
+```bash
+./gradlew :app:test
+./gradlew :app:run
+./gradlew build
+```
+
+= Diferencias que no deben confundirse
+
+El enunciado describe el comportamiento esperado y ejemplos de salida; el
+código actual agrega una interfaz de exportación con sobrecarga para ranking y
+una implementación XLSX opcional. Sin embargo, `Tp1` está configurado con
+`ExportadorTxt` y llama a la exportación sin ranking. Por lo tanto, no debe
+considerarse un defecto que la ejecución estándar no incluya el ranking, salvo
+que se cambie explícitamente esa configuración.
+
+Los mensajes de error implementados tampoco necesitan coincidir literalmente
+con los del enunciado: sí deben informar la línea, el motivo y continuar el
+procesamiento.

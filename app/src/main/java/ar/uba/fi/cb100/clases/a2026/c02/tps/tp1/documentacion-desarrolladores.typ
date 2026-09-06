@@ -1,19 +1,22 @@
-#set page(paper: "a4", margin: 1in,
+#set page(
+  paper: "a4",
+  margin: (top: 2.2cm, bottom: 2cm, left: 2.3cm, right: 2.3cm),
   header: context [
     #text(size: 8.5pt, weight: "bold")[TP1 · DOCUMENTACIÓN TÉCNICA]
     #h(1fr)
     #text(size: 8.5pt)[Módulo de préstamos]
   ],
   footer: context [
-    #line(length: 100%, stroke: 0.5pt + black)
+    #line(length: 100%, stroke: 0.5pt + luma(55%))
     #v(4pt)
     #align(center)[#text(size: 8.5pt)[#counter(page).display()]]
-  ])
-#set text(font: "Libertinus Serif", size: 8pt, fill: black)
-#set par(justify: true, leading: 0.2em)
-#show heading.where(level: 1): set text(size: 12pt, weight: "bold")
-#show heading.where(level: 2): set text(size: 10pt, weight: "bold")
-#show raw: set text(font: "DejaVu Sans Mono", size: 6.5pt)
+  ],
+)
+#set text(font: "Libertinus Serif", size: 9.5pt, fill: black)
+#set par(justify: true, leading: 0.42em)
+#show heading.where(level: 1): set text(size: 15pt, weight: "bold")
+#show heading.where(level: 2): set text(size: 11.5pt, weight: "bold")
+#show raw: set text(font: "DejaVu Sans Mono", size: 7.6pt)
 
 #align(center + horizon)[
   #v(1fr)
@@ -30,164 +33,156 @@
 ]
 
 #pagebreak()
-= Propósito y punto de entrada
+= Alcance y entrada
 
-El módulo procesa un archivo de préstamos bibliotecarios, conserva los datos
-válidos, informa los descartes y produce un reporte de multas por socio. La
-clase ejecutable es `Tp1`; el paquete completo está en
-`ar.uba.fi.cb100.clases.a2026.c02.tps.tp1`.
+El módulo está en el paquete
+`ar.uba.fi.cb100.clases.a2026.c02.tps.tp1`. Su punto de entrada es `Tp1` y
+su flujo principal es:
 
-La ejecución normal se realiza desde la raíz del proyecto:
+```text
+archivo → LectorDePrestamos → RegistroDePrestamos
+        → Reporteador → ExportadorDeReporte
+```
+
+La ejecución habitual se inicia desde la raíz:
 
 ```bash
 ./gradlew :app:run
-```
-
-También puede indicarse una ruta de entrada y una fecha de corte:
-
-```bash
 ./gradlew :app:run --args="ruta/prestamos.csv 2026-06-01"
 ```
 
-La ruta por defecto es `datos/prestamos.csv` dentro del módulo y la fecha de
-corte por defecto es `2026-05-04`. El programa escribe `reporte.txt` en el
-directorio de trabajo y muestra en consola el resumen de líneas válidas,
-descartadas y sus motivos.
+`app/build.gradle` configura la raíz del repositorio como directorio de
+trabajo. La ruta por defecto y la fecha por defecto (`2026-05-04`) están
+declaradas en `Tp1`.
 
-= Capas y contratos
+= Modelo de dominio
 
-- `Prestamo` es un `record` inmutable. Su constructor compacto concentra las
-  invariantes: fechas, padrón positivo y campos textuales no vacíos.
-- `RegistroDePrestamos` define el TDA; `RegistroSobreArreglo` lo implementa con
-  arreglos redimensionables, sin colecciones ni streams.
-- `LectorDePrestamos` transforma líneas en valores, ignora blancos y comentarios
-  y devuelve un `ResultadoDeCarga` con registro, errores y cantidad de datos.
-- `Reporteador` agrupa por padrón y ordena por multa descendente y, en empate,
-  por nombre. También delega el ranking de títulos al registro.
-- `ExportadorDeReporte` desacopla el formato. `ExportadorTxt` es el exportador
-  usado por `Tp1`; `ExportadorCsv` ofrece la variante tabular.
+`Prestamo` es un `record` inmutable. Su constructor compacto concentra las
+invariantes: retiro no nulo, padrón positivo, textos no vacíos y devolución no
+anterior al retiro. La devolución nula representa un préstamo pendiente.
 
-Para extender el módulo, conviene depender de interfaces y records, no de la
-representación concreta. Por ejemplo, un nuevo exportador solo debe
-implementar `extension()` y las operaciones de exportación.
+Sus operaciones encapsulan las reglas de negocio:
 
-= Formato de datos y extensiones
+- `vencimiento()` suma 14 días al retiro;
+- `diasDeAtraso(corte)` usa la devolución o la fecha de corte y nunca devuelve
+  un número negativo;
+- `multa(corte)` aplica \$150 por día y un tope de \$3000.
 
-Cada registro usa seis campos separados por punto y coma:
+`FilaDeSocio` y `FilaDeTitulo` son records de salida con validación propia.
+Ambos implementan `Comparable`: socios por multa descendente y nombre; títulos
+por cantidad descendente y título alfabético.
 
-```text
-retiro;padron;socio;isbn;titulo;devolucion
+= TDA y almacenamiento
+
+`RegistroDePrestamos` define el contrato sin exponer la representación:
+
+```java
+void registrar(Prestamo p);
+int cantidad();
+Prestamo obtener(int i);
+int[] padrones();
+Prestamo[] prestamosDe(int padron);
+String[] titulosMasPedidos(int n);
 ```
 
-La devolución vacía representa un préstamo pendiente. Las fechas usan
-`AAAA-MM-DD`. Una línea inválida produce `LineaInvalidaException`, se registra
-con su número real y no interrumpe la carga.
+`RegistroSobreArreglo` implementa el contrato mediante un arreglo redimensionable
+con capacidad inicial de 8. Cuando se llena, duplica su capacidad con
+`Arrays.copyOf`; `tope_prestamos` representa la cantidad usada y no la
+capacidad reservada.
 
-Las reglas de negocio están centralizadas en `Prestamo`:
+Las consultas devuelven arreglos nuevos. `padrones()` elimina repetidos y
+conserva el orden de aparición. `prestamosDe` devuelve un arreglo vacío si no
+encuentra el padrón. El ranking limita el resultado a `min(n, títulos
+disponibles)` y rechaza cantidades negativas.
 
-- vencimiento a los 14 días;
-- atraso nunca negativo;
-- multa de \$150 por día, con máximo de \$3000 por préstamo;
-- estado `CON_DEUDA` si la multa acumulada es positiva.
+La implementación no usa colecciones ni streams, de acuerdo con las
+restricciones del trabajo.
 
-El ranking está disponible mediante `RegistroDePrestamos.titulosMasPedidos(n)`
-y `Reporteador.ranking(...)`. La CLI actual no lo incorpora al archivo
-generado; esa integración puede hacerse seleccionando el método de exportación
-que recibe un ranking.
+= Lectura y manejo de errores
 
-= Criterios para cambios
+`LectorDePrestamos.cargar` lee todas las líneas con `Files.readAllLines`.
+Ignora blancos y comentarios, cuenta las líneas de datos y separa cada
+registro con `split(";", -1)` para conservar una devolución vacía.
 
-Mantener la separación entre validación, almacenamiento, cálculo y salida.
-Los arreglos deben conservar un tope lógico distinto de su capacidad física y
-crecer mediante copias controladas. Las nuevas reglas de negocio deben tener
-una única fuente de verdad y las entradas externas deben convertirse en
-errores explícitos, nunca en valores silenciosos.
+Cada error de una línea se convierte en `LineaInvalidaException`, que conserva
+el número real de línea y el motivo. El lector captura esa excepción, la
+acumula en un arreglo redimensionable y continúa. Al finalizar devuelve:
 
-Al agregar funcionalidad, preservar el contrato de las interfaces, actualizar
-las pruebas del paquete y comprobar tanto la ejecución sin argumentos como la
-ejecución con archivo y fecha personalizados.
+```java
+new ResultadoDeCarga(registro, errores, lineasDeDatos)
+```
 
-= Excepciones y contratos de error
+El estado interno del lector se reinicia al comenzar cada carga. Un error de
+archivo, como una ruta inexistente, se propaga como `IOException` y no se
+confunde con un dato inválido.
 
-Las operaciones de archivos declaran `IOException` y dejan que el llamador
-decida cómo presentar un fallo de lectura o escritura. `LectorDePrestamos`
-convierte los errores de una línea en `LineaInvalidaException`, una excepción
-de ejecución propia que conserva `numeroDeLinea()` y permite continuar con el
-resto del archivo. El constructor de `Prestamo` y los records de salida usan
-`IllegalArgumentException` para rechazar valores imposibles.
+= Reporte y exportación
 
-`RegistroSobreArreglo` rechaza préstamos nulos, índices fuera de rango y
-rankings solicitados con cantidad negativa. `Tp1` transforma rutas inválidas y
-fechas de corte mal formadas en `RuntimeException` con mensajes específicos.
-Los nulos del registro y de la fecha de corte se rechazan explícitamente en
-`Reporteador`; no se reemplazan por valores por defecto.
+`Reporteador.porSocio` obtiene los padrones, agrupa sus préstamos, suma días de
+atraso y multas, calcula el estado y ordena las filas. `Reporteador.ranking`
+delegará en `RegistroDePrestamos.titulosMasPedidos`.
 
-= Convenciones y puntos de extensión
+`ExportadorDeReporte` desacopla el formato:
 
-El código usa nombres de clases, métodos y mensajes en español; constantes
-`private static final` en mayúsculas; variables locales descriptivas, con
-guiones bajos en varios acumuladores; métodos breves y responsabilidades
-separadas. Los textos mostrados, formatos, nombres de archivo y valores
-numéricos importantes se declaran al comienzo de cada clase, en lugar de
-quedar dispersos en los algoritmos. Entre ellos están la capacidad inicial,
-los seis campos esperados, los 14 días de préstamo, los \$150 diarios y el
-tope de \$3000.
+```java
+void exportar(FilaDeSocio[] filas, Path destino) throws IOException;
+void exportar(FilaDeSocio[] filas, String[] ranking, Path destino)
+        throws IOException;
+String extension();
+```
 
-La abstracción de `ExportadorDeReporte` permite reemplazar directamente
-`ExportadorTxt` por `ExportadorCsv` o por una implementación futura, sin
-modificar el procesamiento de `Tp1`: basta cambiar la instancia configurada.
-La sobrecarga que recibe un ranking también permite evolucionar la salida sin
-acoplar el cálculo al formato. En la versión actual, `ExportadorTxt` incorpora
-ese ranking y `ExportadorCsv` conserva una salida tabular de filas.
+Implementaciones disponibles:
 
-Errores frecuentes a considerar al modificar el módulo son perder el campo
-vacío final al usar `split` sin `-1`, contar mal las líneas por ignorar
-comentarios, producir atrasos negativos, olvidar el tope de multa, confundir
-capacidad con cantidad usada o usar colecciones y streams, que están fuera de
-las restricciones del ejercicio.
+- `ExportadorTxt`: reporte legible con encabezado, filas y totales; la
+  sobrecarga con ranking agrega las entradas recibidas.
+- `ExportadorCsv`: encabezado y filas separadas por `;`; la sobrecarga con
+  ranking conserva únicamente el resumen tabular.
+- `ExportadorXlsx`: planilla `Multas` mediante Apache POI; la sobrecarga con
+  ranking conserva únicamente el resumen tabular.
 
-= Pruebas del módulo
+`Tp1` selecciona actualmente `ExportadorTxt` y llama a la sobrecarga sin
+ranking, por lo que la ejecución estándar no agrega el ranking al archivo.
 
-Las pruebas unitarias viven en
-`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/`. Se ejecutan
-desde la raíz con:
+= Contratos de error
+
+- `Prestamo`, `FilaDeSocio` y `FilaDeTitulo` rechazan valores imposibles con
+  `IllegalArgumentException`.
+- `RegistroSobreArreglo` rechaza préstamos nulos, índices inválidos y un
+  límite de ranking negativo.
+- `Reporteador` rechaza un registro o una fecha de corte nulos mediante
+  `Objects.requireNonNull`.
+- `Tp1` transforma una ruta sintácticamente inválida o una fecha mal formada
+  en `RuntimeException` con un mensaje específico.
+- Las operaciones de archivo propagan `IOException`.
+
+= Pautas para extender
+
+Mantener separadas validación, almacenamiento, cálculo y presentación. Las
+nuevas reglas de negocio deben agregarse en el modelo y no duplicarse en los
+exportadores. Las nuevas salidas deben implementar `ExportadorDeReporte` y
+declarar su extensión.
+
+Al cambiar la lectura, conservar el número físico de línea, el separador `;` y
+el `-1` de `split`. Al cambiar el almacenamiento, conservar la diferencia entre
+cantidad lógica y capacidad física. Evitar colecciones, streams y valores
+silenciosos ante errores.
+
+= Pruebas y comandos
+
+Las pruebas están en
+`app/src/test/java/ar/uba/fi/cb100/clases/a2026/c02/tps/tp1/`. Para ejecutar
+todo el módulo:
 
 ```bash
 ./gradlew :app:test
 ```
 
-También puede ejecutarse una clase concreta:
+Para ejecutar una clase:
 
 ```bash
 ./gradlew :app:test --tests "*PrestamoTest"
 ```
 
-El enunciado exigía al menos 12 pruebas y pedía cubrir el modelo de préstamo,
-el registro sobre arreglo, la carga del archivo de ejemplo y la exportación
-CSV. Actualmente hay 33 métodos `@Test` en diez clases. Además de esos casos,
-la suite cubre:
-
-- `Prestamo`: invariantes, fechas, atraso de devueltos y pendientes, atraso
-  cero y tope de multa;
-- `RegistroSobreArreglo`: alta, cantidad, acceso, índices inválidos,
-  crecimiento más allá de 8 posiciones, padrones únicos, búsquedas sin
-  resultados y ranking con límite, orden y validación;
-- `LectorDePrestamos`: archivo inexistente, resultado no nulo, las 22 líneas de
-  datos del ejemplo, 18 registros válidos, 4 errores y cargas consecutivas
-  independientes;
-- `Reporteador`, `FilaDeSocio` y `FilaDeTitulo`: agregación por socio,
-  estados, ordenamientos, desempates y rechazo de valores inválidos;
-- `ExportadorCsv` y `ExportadorTxt`: extensión, contenido, totales,
-  escritura en directorios temporales y reutilización sin duplicar el reporte;
-- `Tp1` y `LineaInvalidaException`: errores de ruta o fecha y conservación
-  del número de línea junto con su motivo.
-
-Hay dos diferencias útiles frente a los ejemplos del enunciado. El caso de
-crecimiento registra 9 préstamos, que ya fuerza la ampliación desde la
-capacidad inicial de 8, aunque el texto sugería registrar 20. Además, la
-prueba CSV compara exactamente todas las líneas generadas, mientras que la
-prueba TXT comprueba encabezado, datos, totales y alineación relevante sin
-acoplarse a una igualdad textual completa. La suite también verifica
-funcionalidades adicionales que no estaban listadas como mínimo, como la
-integración de `Tp1`, los records de salida y el reinicio del estado del
-lector.
+La suite cubre el modelo, el crecimiento del arreglo, consultas por padrón,
+ranking, carga del archivo de ejemplo, reportes, exportadores, integración de
+`Tp1` y conservación del número de línea en los errores.

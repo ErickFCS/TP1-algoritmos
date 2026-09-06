@@ -14,27 +14,6 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
     private Prestamo[] prestamos = new Prestamo[CAPACIDAD_INICIAL];
     private int tope_prestamos = 0;
 
-    public void registrar(Prestamo p) {
-        Objects.requireNonNull(p, PRESTAMO_NULL);
-        if (tope_prestamos == prestamos.length) {
-            prestamos = Arrays.copyOf(prestamos, prestamos.length * 2);
-        }
-
-        prestamos[tope_prestamos] = p;
-        tope_prestamos++;
-    }
-
-    public int cantidad() {
-        return tope_prestamos;
-    }
-
-    public Prestamo obtener(int i) throws IndexOutOfBoundsException {
-        if (i < 0 || i >= tope_prestamos) {
-            throw new IndexOutOfBoundsException(String.format(INDICE_FUERA_DE_RANGO, i));
-        }
-        return prestamos[i];
-    }
-
     private int indicePadron(int padron, int[] padrones, int tope) {
         int indice = 0;
 
@@ -47,7 +26,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         }
 
         return indice;
-    }
+    } // Obtiene el primer índice en padrones con valor igual a padron. Si no hay retorna INDICE_NO_ENCONTRADO
 
     private int indiceTitulo(String titulo, String[] titulos, int tope) {
         int indice = 0;
@@ -61,35 +40,7 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         }
 
         return indice;
-    }
-
-    private int[] registrarPadron(int padron, int[] padrones, int tope_padrones) {
-        if (tope_padrones == padrones.length) {
-            padrones = Arrays.copyOf(padrones, padrones.length * 2);
-        }
-
-        padrones[tope_padrones] = padron;
-
-        return padrones;
-    }
-
-    public int[] padrones() {
-        int[] padrones = new int[CAPACIDAD_INICIAL];
-        int tope_padrones = 0;
-
-        for (int index = 0; index < tope_prestamos; index++) {
-            boolean esta_presente = indicePadron(prestamos[index].padron(), padrones, tope_padrones) != INDICE_NO_ENCONTRADO;
-
-            if (!esta_presente) {
-                padrones = registrarPadron(prestamos[index].padron(), padrones, tope_padrones);
-                tope_padrones++;
-            }
-        }
-
-        padrones = Arrays.copyOf(padrones, tope_padrones);
-
-        return padrones;
-    } // sin repetidos, en orden de aparición
+    } // Obtiene el primer índice en titulos con valor igual a título. Si no hay retorna INDICE_NO_ENCONTRADO
 
     private String[] registrarTitulo(String titulo, String[] titulos, int tope_padrones) {
         if (tope_padrones == titulos.length) {
@@ -99,7 +50,51 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         titulos[tope_padrones] = titulo;
 
         return titulos;
+    } // Registra un título en titulos en la siguiente posición disponible, y lo agrande de ser necesario.
+    // El tope se maneja externamente
+
+    private int[] registrarPadron(int padron, int[] padrones, int tope_padrones) {
+        if (tope_padrones == padrones.length) {
+            padrones = Arrays.copyOf(padrones, padrones.length * 2);
+        }
+
+        padrones[tope_padrones] = padron;
+
+        return padrones;
+    } // Registra un padron en la siguiente posición disponible de padrones, y lo agranda ser necesario.
+    // El tope se maneja externamente
+
+    private Prestamo[] registrarPrestamo(Prestamo prestamo, Prestamo[] prestamos, int tope_prestamos) {
+        if (tope_prestamos == prestamos.length) {
+            prestamos = Arrays.copyOf(prestamos, prestamos.length * 2);
+        }
+
+        prestamos[tope_prestamos] = prestamo;
+
+        return prestamos;
+    } // Registra un préstamo en la siguiente posición disponible de préstamos, y lo agranda de ser necesario
+    // El tope se maneja externamente
+
+    public void registrar(Prestamo p) {
+        Objects.requireNonNull(p, PRESTAMO_NULL);
+        if (tope_prestamos == prestamos.length) {
+            prestamos = Arrays.copyOf(prestamos, prestamos.length * 2);
+        }
+
+        prestamos[tope_prestamos] = p;
+        tope_prestamos++;
+    } // Registra un préstamo en la siguiente posición disponible, y lo agranda de ser necesario
+
+    public int cantidad() {
+        return tope_prestamos;
     }
+
+    public Prestamo obtener(int i) throws IndexOutOfBoundsException {
+        if (i < 0 || i >= tope_prestamos) {
+            throw new IndexOutOfBoundsException(String.format(INDICE_FUERA_DE_RANGO, i));
+        }
+        return prestamos[i];
+    } // Obtiene el prestamo en el indice i
 
     private String[] titulos() {
         String[] titulos = new String[CAPACIDAD_INICIAL];
@@ -119,24 +114,32 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         return titulos;
     } // sin repetidos, en orden de aparición
 
-    private Prestamo[] registrarPrestamo(Prestamo prestamo, Prestamo[] prestamos, int tope_prestamos) {
-        if (tope_prestamos == prestamos.length) {
-            prestamos = Arrays.copyOf(prestamos, prestamos.length * 2);
+    public int[] padrones() {
+        int[] padrones = new int[CAPACIDAD_INICIAL];
+        int tope_padrones = 0;
+
+        for (int index = 0; index < tope_prestamos; index++) {
+            boolean esta_presente = indicePadron(prestamos[index].padron(), padrones, tope_padrones) != INDICE_NO_ENCONTRADO;
+
+            if (!esta_presente) {
+                padrones = registrarPadron(prestamos[index].padron(), padrones, tope_padrones);
+                tope_padrones++;
+            }
         }
 
-        prestamos[tope_prestamos] = prestamo;
+        padrones = Arrays.copyOf(padrones, tope_padrones);
 
-        return prestamos;
-    }
+        return padrones;
+    } // sin repetidos, en orden de aparición
 
-    public Prestamo[] prestamosDe(int padron) {
+    private Prestamo[] prestamosDe(String titulo) {
         Prestamo[] prestamos = new Prestamo[CAPACIDAD_INICIAL];
         int tope_prestamos = 0;
 
         for (int indice = 0; indice < this.tope_prestamos; indice++) {
             Prestamo prestamo = this.prestamos[indice];
 
-            if (prestamo.padron() == padron) {
+            if (prestamo.titulo().equals(titulo)) {
                 prestamos = registrarPrestamo(prestamo, prestamos, tope_prestamos);
                 tope_prestamos++;
             }
@@ -147,14 +150,14 @@ public class RegistroSobreArreglo implements RegistroDePrestamos {
         return prestamos;
     } // arreglo vacío si no hay ninguno
 
-    private Prestamo[] prestamosDe(String titulo) {
+    public Prestamo[] prestamosDe(int padron) {
         Prestamo[] prestamos = new Prestamo[CAPACIDAD_INICIAL];
         int tope_prestamos = 0;
 
         for (int indice = 0; indice < this.tope_prestamos; indice++) {
             Prestamo prestamo = this.prestamos[indice];
 
-            if (prestamo.titulo().equals(titulo)) {
+            if (prestamo.padron() == padron) {
                 prestamos = registrarPrestamo(prestamo, prestamos, tope_prestamos);
                 tope_prestamos++;
             }
